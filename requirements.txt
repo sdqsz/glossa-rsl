@@ -1,0 +1,5 @@
+# PyTorch is installed separately (CUDA wheel).  See README.md.
+numpy>=1.26,<3
+opencv-python>=4.9
+mediapipe>=0.10.30
+tqdm>=4.66

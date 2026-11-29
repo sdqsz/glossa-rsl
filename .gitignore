@@ -1,0 +1,37 @@
+# Datasets / extracted features (not source)
+train/
+test/
+annotations.csv
+keypoints/
+frames/
+features/
+hand_features/
+bukva/
+data_mini/
+runs/
+models_upload/
+server_test_frames/
+server_test_frames16/
+server_test_frames32/
+
+# Generated native shells and builds
+le_project/android/
+le_project/dist/
+le_project/app_modified.js
+le_project/app_original.js
+le_project/plugins/lecodes-camera/
+
+# Archives / staged copies
+*.zip
+_zip_full/
+_zip_source/
+upload_full/
+upload_patch/
+dist_zip/
+github_repo/
+le_project/node_modules/
+
+# Python
+__pycache__/
+*.pyc
+.venv/

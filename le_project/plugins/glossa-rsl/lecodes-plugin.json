@@ -1,0 +1,20 @@
+{
+  "id": "glossa-rsl",
+  "name": "Glossa RSL",
+  "version": "2.0.0",
+  "sdk": "^2.0.0",
+  "description": "On-device Russian Sign Language recognition: MediaPipe keypoints + ONNX keypoint Transformer.",
+  "ios": {
+    "module": "GlossaRSL",
+    "register": "GlossaRSLPlugin"
+  },
+  "android": {
+    "module": "glossa-rsl",
+    "register": "com.glossa.rsl.GlossaRSLPlugin",
+    "dependencies": [
+      "com.microsoft.onnxruntime:onnxruntime-android:1.20.0",
+      "com.google.mediapipe:tasks-vision:0.10.14"
+    ]
+  },
+  "web": null
+}

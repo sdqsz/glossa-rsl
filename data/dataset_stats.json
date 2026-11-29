@@ -1,0 +1,61 @@
+{
+  "videos": 20000,
+  "train": 14002,
+  "val": 998,
+  "test": 5000,
+  "classes": 998,
+  "train_per_class_min": 14,
+  "train_per_class_median": 14,
+  "train_per_class_max": 29,
+  "train_signers": 111,
+  "test_signers": 174,
+  "signers_in_both": 92,
+  "test_videos_from_unseen_signers": 1610,
+  "test_share_unseen_signers": 0.322,
+  "duration_sec_min": 0.57,
+  "duration_sec_median": 1.57,
+  "duration_sec_max": 9.0,
+  "resolutions_top": [
+    {
+      "width": 1080,
+      "height": 1920,
+      "n": 10101
+    },
+    {
+      "width": 720,
+      "height": 1280,
+      "n": 4922
+    },
+    {
+      "width": 1280,
+      "height": 720,
+      "n": 1756
+    },
+    {
+      "width": 822,
+      "height": 1920,
+      "n": 1599
+    },
+    {
+      "width": 1920,
+      "height": 1080,
+      "n": 680
+    },
+    {
+      "width": 1440,
+      "height": 1440,
+      "n": 257
+    },
+    {
+      "width": 960,
+      "height": 1920,
+      "n": 236
+    },
+    {
+      "width": 886,
+      "height": 1920,
+      "n": 152
+    }
+  ],
+  "no_event_videos": 400
+}

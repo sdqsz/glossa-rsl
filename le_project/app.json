@@ -1,0 +1,14 @@
+{
+  "plugins": {
+    "camera": "*",
+    "glossa-rsl": "./plugins/glossa-rsl"
+  },
+  "name": "Glossa RSL",
+  "version": "1.0.0",
+  "android": {
+    "applicationId": "com.glossa.rsl",
+    "versionCode": 1,
+    "sdk": "2.14.9",
+    "variant": "auto"
+  }
+}

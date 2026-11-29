@@ -1,0 +1,7 @@
+{
+  "plugins": {
+    "camera": "*",
+    "speech": "*",
+    "audio-recorder": "*"
+  }
+}
