@@ -1,0 +1,15 @@
+services:
+  glossa:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    image: glossa-rsl-backend:latest
+    ports:
+      - "8010:8010"
+    environment:
+      GLOSSA_DEVICE: cpu
+      GLOSSA_THREADS: "2"
+      GLOSSA_SLOVO_THREADS: "2"
+      GLOSSA_SLOVO: "1"
+      GLOSSA_SLOVO_PROVIDER: cpu
+    restart: unless-stopped

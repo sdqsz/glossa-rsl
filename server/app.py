@@ -32,6 +32,17 @@ DEVICE = torch.device(os.environ.get("GLOSSA_DEVICE", "cuda" if torch.cuda.is_av
 if DEVICE.type == "cuda" and not torch.cuda.is_available():
     DEVICE = torch.device("cpu")
 
+# 1-2 vCPU servers: keep every runtime single- or dual-threaded. Two workers would
+# load the models twice and fight for the same cores, so run one uvicorn worker.
+THREADS = max(1, int(os.environ.get("GLOSSA_THREADS", "2")))
+torch.set_num_threads(THREADS)
+try:
+    torch.set_num_interop_threads(1)
+except RuntimeError:
+    pass
+SLOVO_ENABLED = os.environ.get("GLOSSA_SLOVO", "1").lower() not in {"0", "false", "no", "off"}
+SLOVO_THREADS = max(1, int(os.environ.get("GLOSSA_SLOVO_THREADS", str(THREADS))))
+
 app = FastAPI(title="Glossa RSL backend")
 app.add_middleware(
     CORSMiddleware,
@@ -95,13 +106,23 @@ EXTRACTOR = KeypointExtractor(
 
 _slov_src = ast.parse((ROOT / "models/slovo_constants.py").read_text(encoding="utf-8"))
 SLOVO_CLASSES = ast.literal_eval(_slov_src.body[0].value)
-_so = ort.SessionOptions()
-_so.log_severity_level = 3
-SLOVO_SESSION = ort.InferenceSession(
-    str(ROOT / "models/slovo_mvit32-2.onnx"),
-    sess_options=_so,
-    providers=["CPUExecutionProvider"],
-)
+SLOVO_SESSION = None
+SLOVO_PROVIDER = "CPUExecutionProvider"
+if SLOVO_ENABLED:
+    _so = ort.SessionOptions()
+    _so.log_severity_level = 3
+    _so.intra_op_num_threads = SLOVO_THREADS
+    _so.inter_op_num_threads = 1
+    _providers = ["CPUExecutionProvider"]
+    if os.environ.get("GLOSSA_SLOVO_PROVIDER", "cpu").lower() == "cuda":
+        if "CUDAExecutionProvider" in ort.get_available_providers():
+            _providers = ["CUDAExecutionProvider", "CPUExecutionProvider"]
+            SLOVO_PROVIDER = "CUDAExecutionProvider"
+    SLOVO_SESSION = ort.InferenceSession(
+        str(ROOT / "models/slovo_mvit32-2.onnx"),
+        sess_options=_so,
+        providers=_providers,
+    )
 SLOVO_MEAN = np.array([123.675, 116.28, 103.53], dtype=np.float32)
 SLOVO_STD = np.array([58.395, 57.12, 57.375], dtype=np.float32)
 
@@ -160,6 +181,8 @@ def letterbox(img: np.ndarray, size: int = 224) -> np.ndarray:
 
 
 def predict_slovo(frames: list[np.ndarray], topk: int = 5):
+    if SLOVO_SESSION is None:
+        raise RuntimeError("Slovo is disabled (GLOSSA_SLOVO=0)")
     idx = np.linspace(0, len(frames) - 1, 32).round().astype(int)
     batch = []
     for i in idx:
@@ -183,7 +206,13 @@ def predict_slovo(frames: list[np.ndarray], topk: int = 5):
 
 @app.get("/health")
 def health():
-    return {"ok": True, "device": str(DEVICE)}
+    return {
+        "ok": True,
+        "device": str(DEVICE),
+        "threads": THREADS,
+        "models": {"ours": True, "bukva": True, "slovo": SLOVO_SESSION is not None},
+        "slovo_provider": SLOVO_PROVIDER,
+    }
 
 
 class JsonRequest(BaseModel):
@@ -205,6 +234,8 @@ def recognize_json(req: JsonRequest):
     if not frames:
         return {"ok": False, "error": "no readable images"}
     if req.model == "slovo":
+        if SLOVO_SESSION is None:
+            return {"ok": False, "error": "slovo disabled on this server (CPU-only profile)"}
         preds = predict_slovo(frames, req.topk)
     elif req.model == "ours":
         preds = predict_ours(frames, req.topk)
@@ -229,6 +260,8 @@ async def recognize(
 ):
     frames = decode_images(images)
     if model == "slovo":
+        if SLOVO_SESSION is None:
+            return {"ok": False, "error": "slovo disabled on this server (CPU-only profile)"}
         preds = predict_slovo(frames, topk)
     elif model == "ours":
         preds = predict_ours(frames, topk)
