@@ -5,6 +5,7 @@
  * SDK подключён глобально (UIScreen, UIText, signal, Router…), импортов SDK нет.
  */
 import { palette } from './src/theme';
+import { startTelemetry } from './src/app/telemetry';
 import { lessonsScreen } from './src/screens/lessons';
 import { aboutScreen } from './src/screens/about';
 
@@ -12,6 +13,8 @@ import { translatorScreen } from './src/screens/translator';
 import { dictionaryScreen, moreScreen } from './src/screens/extras';
 
 const screens: Record<string, any> = {};
+
+startTelemetry();
 
 screens.lessons = lessonsScreen(screens);
 screens.about = aboutScreen(screens);

@@ -5,6 +5,7 @@ import { addHistory, settings } from '../app/store';
 import { GESTURES } from '../data/gestures';
 import { suggestGestureSequence, recognizeViaBackend } from '../../vision.server';
 import { Rsl } from '../../../plugins/glossa-rsl/sdk/glossa-rsl.gen';
+import { recordRecognition } from '../app/telemetry';
 import { palette, smallText } from '../theme';
 import { heading, cardBox, primaryButton, chip } from '../ui/widgets';
 import { tabBar } from '../ui/nav';
@@ -98,6 +99,7 @@ export function translatorScreen(screens: Record<string, any>) {
         const count = local ? (model === 'bukva' ? 16 : 24) : model === 'claude' ? 3 : model === 'slovo' ? 32 : 16;
         const delay = model === 'claude' ? 600 : 120;
         const wait = (ms = delay) => new Promise<void>(resolve => { setTimeout(resolve, ms); });
+        const startedAt = Date.now();
         try {
             const photos: File[] = [];
             for (let i = 0; i < count; i++) {
@@ -124,7 +126,10 @@ export function translatorScreen(screens: Record<string, any>) {
                 }
             }
         } catch (e) { camHint.value = 'Ошибка: ' + String(e); }
-        finally { busy.value = false; }
+        finally {
+            recordRecognition(model, count, Date.now() - startedAt, !!found.value, local ? 'local' : model === 'claude' ? 'claude' : 'server');
+            busy.value = false;
+        }
     };
     const addFound = () => {
         const w = found.value;
